@@ -14,10 +14,21 @@ const SUGGESTIONS = [
   "широкая стопа",
 ] as const;
 
-function shopSearchUrl(sneakerName: string): string {
-  const q = `купить ${sneakerName}`;
-  return `https://www.google.com/search?q=${encodeURIComponent(q)}&tbm=shop`;
-}
+const getShopLinks = (name: string) => {
+  const q = encodeURIComponent(name);
+  return [
+    { label: "ASOS", url: `https://www.asos.com/search/?q=${q}` },
+    { label: "Zalando", url: `https://www.zalando.com/catalog/?q=${q}` },
+    {
+      label: "Farfetch",
+      url: `https://www.farfetch.com/shopping/search/items.aspx?q=${q}`,
+    },
+    {
+      label: "SSENSE",
+      url: `https://www.ssense.com/en-us/search?q=${q}`,
+    },
+  ];
+};
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -147,30 +158,33 @@ export default function Home() {
               {sneakers.map((s) => (
                 <li key={`${s.brand}-${s.name}`}>
                   <article className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="space-y-1">
-                        <h3 className="text-lg font-semibold text-zinc-900">
-                          {s.name}
-                        </h3>
-                        <p className="text-sm font-medium text-zinc-600">
-                          {s.brand}
-                        </p>
-                        <p className="text-sm font-medium text-emerald-700">
-                          {s.price_range}
-                        </p>
-                      </div>
-                      <a
-                        href={shopSearchUrl(s.name)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shrink-0 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-100"
-                      >
-                        Найти в магазинах
-                      </a>
+                    <div className="space-y-1">
+                      <h3 className="text-lg font-semibold text-zinc-900">
+                        {s.name}
+                      </h3>
+                      <p className="text-sm font-medium text-zinc-600">
+                        {s.brand}
+                      </p>
+                      <p className="text-sm font-medium text-emerald-700">
+                        {s.price_range}
+                      </p>
                     </div>
                     <p className="mt-4 text-sm leading-relaxed text-zinc-600">
                       {s.reason}
                     </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {getShopLinks(s.name).map((shop) => (
+                        <a
+                          key={shop.label}
+                          href={shop.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm transition hover:border-zinc-400 hover:bg-zinc-50"
+                        >
+                          {shop.label}
+                        </a>
+                      ))}
+                    </div>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {s.tags.map((tag) => (
                         <span
